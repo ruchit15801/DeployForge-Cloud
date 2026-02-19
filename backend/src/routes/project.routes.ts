@@ -1,5 +1,6 @@
 import express, { Response } from 'express';
 import Project from '../models/Project';
+import User from '../models/User';
 import { authenticate, AuthRequest } from '../middleware/auth';
 import { githubService } from '../services/github.service';
 import { deploymentService } from '../services/deployment.service';
@@ -14,7 +15,7 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: 'All fields are required' });
     }
 
-    const user = await require('mongoose').model('User').findById(req.userId);
+    const user = await User.findById(req.userId);
 
     const project = new Project({
       name,
@@ -37,7 +38,7 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response) => {
 
 router.get('/', authenticate, async (req: AuthRequest, res: Response) => {
   try {
-    const user = await require('mongoose').model('User').findById(req.userId);
+    const user = await User.findById(req.userId);
 
     const projects = await Project.find({ organizationId: user.organizationId })
       .sort({ createdAt: -1 })

@@ -11,7 +11,18 @@ export interface IEnvironment extends Document {
 }
 
 const algorithm = 'aes-256-cbc';
-const secretKey = process.env.ENCRYPTION_KEY || crypto.randomBytes(32).toString('hex');
+const getSecretKey = (): string => {
+  const key = process.env.ENCRYPTION_KEY;
+  if (!key) {
+    console.warn('ENCRYPTION_KEY not set! Using temporary key. Set ENCRYPTION_KEY in production.');
+    return crypto.randomBytes(32).toString('hex');
+  }
+  if (key.length !== 64) {
+    throw new Error('ENCRYPTION_KEY must be 64 characters (32 bytes hex)');
+  }
+  return key;
+};
+const secretKey = getSecretKey();
 
 const encrypt = (text: string): string => {
   const iv = crypto.randomBytes(16);
